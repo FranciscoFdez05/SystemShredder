@@ -36,7 +36,7 @@
 ## 📋 Guía de uso 🕹️
 
 ### Menú Contextual (Recomendado):
-* Haz clic derecho sobre un archivo -> **SystemShredder** -> **Force Kill** (Forzar Cierre) or **Shred File** (Destruir Archivo).
+* Haz clic derecho sobre un archivo -> **SystemShredder** -> **Force Kill** (Forzar Cierre) o **Shred File** (Destruir Archivo).
 
 ### Línea de comandos:
 * `ForceTool.exe kill "nombre_del_proceso"`
