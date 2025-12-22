@@ -1,19 +1,19 @@
 Windows Registry Editor Version 5.00
 
 [HKEY_CLASSES_ROOT\*\shell\ForceToolMenu]
-"MUIVerb"="Acciones de Fuerza"
+"MUIVerb"="SystemShredder"
 "SubCommands"=""
 "Icon"="imageres.dll,79"
 
 [HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\01Kill]
-"MUIVerb"="Forzar Cierre"
+"MUIVerb"="Force Kill"
 "Icon"="shell32.dll,240"
 
 [HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\01Kill\command]
 @="powershell.exe -Command \"Start-Process 'C:\\Windows\\ForceTool.exe' -ArgumentList 'kill','%1' -Verb RunAs\""
 
 [HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\02Shred]
-"MUIVerb"="Destruir Archivo"
+"MUIVerb"="Shred File"
 "Icon"="shell32.dll,272"
 
 [HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\02Shred\command]
