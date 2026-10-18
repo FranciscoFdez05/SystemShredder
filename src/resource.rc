@@ -1,0 +1,4 @@
+#include <winuser.h>
+
+/* Incrusta el manifiesto (Common Controls v6 para TaskDialog + DPI). */
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "app.manifest"

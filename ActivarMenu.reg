@@ -10,11 +10,25 @@ Windows Registry Editor Version 5.00
 "Icon"="shell32.dll,240"
 
 [HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\01Kill\command]
-@="powershell.exe -Command \"Start-Process 'C:\\Windows\\ForceTool.exe' -ArgumentList 'kill','%1' -Verb RunAs\""
+@="\"C:\\Windows\\ForceTool.exe\" gui-kill \"%1\""
 
 [HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\02Shred]
 "MUIVerb"="Shred File"
 "Icon"="shell32.dll,272"
 
 [HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\02Shred\command]
-@="powershell.exe -Command \"Start-Process 'C:\\Windows\\ForceTool.exe' -ArgumentList 'shred','%1' -Verb RunAs\""
+@="\"C:\\Windows\\ForceTool.exe\" gui-shred \"%1\""
+
+[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\03Hash]
+"MUIVerb"="Show Hash (SHA-256)"
+"Icon"="shell32.dll,166"
+
+[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\03Hash\command]
+@="\"C:\\Windows\\ForceTool.exe\" gui-hash \"%1\""
+
+[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\04Locks]
+"MUIVerb"="Who Locks This?"
+"Icon"="shell32.dll,48"
+
+[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\04Locks\command]
+@="\"C:\\Windows\\ForceTool.exe\" gui-locks \"%1\""

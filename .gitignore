@@ -1,0 +1,5 @@
+# Artefactos de compilacion
+*.exe
+*.o
+*.obj
+ForceTool.exe
