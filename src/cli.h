@@ -1,5 +1,5 @@
 /*
- * cli.h - Analisis de argumentos y textos de ayuda.
+ * cli.h - Análisis de argumentos y textos de ayuda.
  */
 #ifndef FT_CLI_H
 #define FT_CLI_H
@@ -10,9 +10,9 @@
 void cli_print_banner(void);
 void cli_print_usage(void);
 
-/* Rellena 'opt', 'mode' y 'target' a partir de argv (Unicode).
- * Devuelve un codigo FT_* (FT_OK si el analisis fue valido). */
-int cli_parse(int argc, wchar_t* argv[], Options* opt,
-              const wchar_t** mode, const wchar_t** target);
+/* Rellena 'opt' y 'mode' a partir de argv (Unicode). Los argumentos
+ * posicionales quedan en opt->targets, que apunta dentro de argv (se reordena).
+ * Devuelve un código FT_* (FT_OK si el análisis fue válido). */
+int cli_parse(int argc, wchar_t* argv[], Options* opt, const wchar_t** mode);
 
 #endif /* FT_CLI_H */

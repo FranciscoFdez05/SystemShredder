@@ -2,6 +2,8 @@
 
 # ForceTool / SystemShredder
 ---
+![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-3DDC97)
+
 Native Windows utility written in C to manage locked processes and files
 through the Windows API. It terminates stubborn processes, reveals what holds a
 file open, securely destroys files (multi-pass overwrite) and computes file
@@ -34,16 +36,29 @@ command line.
 ## 🖥️ Requirements
 ---
 * **Operating System:** Windows 10 / 11.
-* **Compiler:** MinGW-w64 (GCC + `windres`) or Visual Studio with C++ tools.
+* **Compiler** (only to build it): MinGW-w64 (GCC + `windres`) or Visual Studio with C++ tools.
 * **Permissions:** `kill`, `unlock` and `shred` may need Administrator (the
   context menu elevates via UAC); the rest do not.
 
 ## 📦 Installation Guide ⚙️
 ---
-Double-click **`ForceTool.exe`** → **Install**. That's it: it asks for
-administrator once, copies itself to *Program Files*, adds SystemShredder to the
-top of the right-click menu and makes `ftool` available in new terminals. Keep
-`ftool.exe` next to it so the command line tool is installed too.
+| Windows | Installer | Portable | Command line |
+| --- | --- | --- | --- |
+| 64-bit (AMD/Intel) | [Setup](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SystemShredder-1.0.0-win-x64-setup.exe) | [Portable](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SystemShredder-1.0.0-win-x64-portable.exe) | [CLI](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/systemshredder-cli-1.0.0-win-x64.exe) |
+| ARM | [Setup](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SystemShredder-1.0.0-win-arm64-setup.exe) | [Portable](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SystemShredder-1.0.0-win-arm64-portable.exe) | [CLI](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/systemshredder-cli-1.0.0-win-arm64.exe) |
+| 32-bit | [Setup](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SystemShredder-1.0.0-win-x86-setup.exe) | [Portable](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SystemShredder-1.0.0-win-x86-portable.exe) | [CLI](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/systemshredder-cli-1.0.0-win-x86.exe) |
+
+**Installer** (recommended): open it → **Install**. It asks for administrator
+once, installs to *Program Files*, adds SystemShredder to the top of the
+right-click menu and to the Start menu, and makes `ftool` available in new
+terminals. It upgrades any previous version.
+
+**Portable:** a single `.exe` that needs no installation. Open it and choose
+files, or drag them onto it. **Command line:** `ftool` as a single file.
+
+The programs are not digitally signed, so Windows SmartScreen may show a warning.
+Check your download with [`SHA256SUMS`](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SHA256SUMS). See the
+[changelog](CHANGELOG.md) and the [documentation](DOCUMENTATION.en.md).
 
 **From source:** right-click `install.ps1` → *Run with PowerShell*; it builds and
 opens the installer. To build only: `.\build.ps1` (MinGW-w64 or Visual Studio) or

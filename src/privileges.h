@@ -7,7 +7,7 @@
 #include <stdbool.h>
 
 /* Activa un privilegio (p. ej. SE_DEBUG_NAME) en el token actual. */
-bool priv_enable(const char* privName);
+bool priv_enable(const wchar_t* privName);
 
 /* True si el proceso se ejecuta con privilegios de administrador. */
 bool priv_is_elevated(void);

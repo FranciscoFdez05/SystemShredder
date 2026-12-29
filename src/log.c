@@ -7,7 +7,9 @@
 #include <string.h>
 
 #include "log.h"
+#include "lang.h"
 #include "ui.h"
+#include "util.h"
 
 static bool s_quiet = false;
 
@@ -19,14 +21,14 @@ void log_set_quiet(bool quiet) {
 static void emit(FILE* out, const char* color, const char* sign,
                  const char* fmt, va_list ap) {
     fprintf(out, "%s%s%s ", ui_seq(color), sign, ui_seq(A_RESET));
-    vfprintf(out, fmt, ap);
+    vfprintf(out, tr(fmt), ap);
     fputc('\n', out);
 }
 
 void log_step(const char* fmt, ...) {
     if (s_quiet) return;
     va_list ap; va_start(ap, fmt);
-    emit(stdout, A_CYAN, "\xC2\xBB", fmt, ap);  /* » */
+    emit(stderr, A_CYAN, "\xC2\xBB", fmt, ap);  /* » */
     va_end(ap);
 }
 
@@ -40,9 +42,9 @@ void log_ok(const char* fmt, ...) {
 void log_info(const char* fmt, ...) {
     if (s_quiet) return;
     va_list ap; va_start(ap, fmt);
-    fprintf(stdout, "%s   ", ui_seq(A_GRAY));
-    vfprintf(stdout, fmt, ap);
-    fprintf(stdout, "%s\n", ui_seq(A_RESET));
+    fprintf(stderr, "%s   ", ui_seq(A_GRAY));
+    vfprintf(stderr, tr(fmt), ap);
+    fprintf(stderr, "%s\n", ui_seq(A_RESET));
     va_end(ap);
 }
 
@@ -60,17 +62,16 @@ void log_err(const char* fmt, ...) {
 
 void log_lasterror(const char* context) {
     DWORD code = GetLastError();
-    char* msg = NULL;
-    FormatMessageA(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM |
+    wchar_t* msg = NULL;
+    FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM |
                    FORMAT_MESSAGE_IGNORE_INSERTS,
-                   NULL, code, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
-                   (LPSTR)&msg, 0, NULL);
-    /* Recortar el salto de linea final que anade FormatMessage. */
+                   NULL, code, 0, (LPWSTR)&msg, 0, NULL);
+    /* Recortar el salto de línea final que añade FormatMessage. */
     if (msg) {
-        size_t n = strlen(msg);
-        while (n && (msg[n - 1] == '\n' || msg[n - 1] == '\r')) msg[--n] = '\0';
+        size_t n = wcslen(msg);
+        while (n && (msg[n - 1] == L'\n' || msg[n - 1] == L'\r')) msg[--n] = L'\0';
     }
-    log_err("%s (codigo %lu): %s", context, (unsigned long)code,
-            msg ? msg : "error desconocido");
+    log_err("%s (código %lu): %s", tr(context), (unsigned long)code,
+            msg ? u8(msg) : tr("error desconocido"));
     if (msg) LocalFree(msg);
 }

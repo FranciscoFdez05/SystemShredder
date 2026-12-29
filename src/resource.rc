@@ -1,4 +1,134 @@
-#include <winuser.h>
+#pragma code_page(65001)
+#include <windows.h>
+#include <commctrl.h>
+#include "resource.h"
+#include "version.h"
+
+/* Cada ejecutable se compila con su descripción: FT_SETUP, FT_CLI o ninguna. */
+#if defined(FT_SETUP)
+#define FT_DESC "Instalador de SystemShredder"
+#define FT_FILE "setup.exe"
+#elif defined(FT_CLI)
+#define FT_DESC "SystemShredder (línea de comandos)"
+#define FT_FILE "ftool.exe"
+#else
+#define FT_DESC "SystemShredder"
+#define FT_FILE "ForceTool.exe"
+#endif
+
+#ifndef IDC_STATIC
+#define IDC_STATIC (-1)
+#endif
 
 /* Incrusta el manifiesto (Common Controls v6 para TaskDialog + DPI). */
 CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "app.manifest"
+
+1 ICON "../assets/logo.ico"
+
+#ifdef FT_SETUP
+/* build.ps1 deja aquí los programas ya compilados. */
+IDR_FORCETOOL RCDATA "payload-gui.exe"
+IDR_FTOOL     RCDATA "payload-cli.exe"
+IDR_LICENSE   RCDATA "../LICENSE"
+#endif
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION    FT_VERSION_RC
+PRODUCTVERSION FT_VERSION_RC
+FILEOS         VOS_NT_WINDOWS32
+FILETYPE       VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName",     FT_PUBLISHER
+            VALUE "FileDescription", FT_DESC
+            VALUE "FileVersion",     FT_VERSION
+            VALUE "LegalCopyright",  FT_COPYRIGHT
+            VALUE "ProductName",     "SystemShredder"
+            VALUE "InternalName",    FT_FILE
+            VALUE "OriginalFilename", FT_FILE
+            VALUE "ProductVersion",  FT_VERSION
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 0x04B0
+    END
+END
+
+#define HASH_ROW(y, n, name) \
+    RTEXT      name, IDC_STATIC, 8, y + 2, 34, 9 \
+    EDITTEXT   IDC_HEX_BASE + n, 47, y, 316, 13, ES_READONLY | ES_AUTOHSCROLL \
+    PUSHBUTTON "Copiar", IDC_COPY_BASE + n, 367, y, 45, 13, WS_DISABLED
+
+IDD_HASH DIALOGEX 0, 0, 420, 212
+STYLE DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
+EXSTYLE WS_EX_APPWINDOW
+CAPTION "SystemShredder"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT "", IDC_FILE, 8, 8, 404, 10, SS_PATHELLIPSIS | SS_NOPREFIX
+    HASH_ROW(24,  0, "CRC32")
+    HASH_ROW(41,  1, "MD5")
+    HASH_ROW(58,  2, "SHA-1")
+    HASH_ROW(75,  3, "SHA-256")
+    HASH_ROW(92,  4, "SHA-384")
+    HASH_ROW(109, 5, "SHA-512")
+    LTEXT "Hash esperado (el algoritmo se detecta por su longitud):", IDC_CAPTION, 8, 131, 340, 9
+    EDITTEXT IDC_EXPECTED, 8, 142, 355, 13, ES_AUTOHSCROLL
+    PUSHBUTTON "Pegar", IDC_PASTE, 367, 142, 45, 13
+    LTEXT "", IDC_VERDICT, 8, 160, 404, 10, SS_NOPREFIX
+    CONTROL "", IDC_PROGRESS, PROGRESS_CLASS, WS_CHILD | WS_VISIBLE, 8, 176, 404, 6
+    LTEXT "", IDC_STATUS, 8, 193, 180, 10, SS_NOPREFIX
+    PUSHBUTTON "VirusTotal...", IDC_VIRUSTOTAL, 198, 190, 64, 14, WS_DISABLED
+    PUSHBUTTON "Guardar .sha256", IDC_SAVE, 266, 190, 84, 14, WS_DISABLED
+    DEFPUSHBUTTON "Cerrar", IDCANCEL, 354, 190, 58, 14
+END
+
+IDD_LIST DIALOGEX 0, 0, 540, 270
+STYLE DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_THICKFRAME
+EXSTYLE WS_EX_APPWINDOW
+CAPTION "SystemShredder"
+FONT 9, "Segoe UI"
+BEGIN
+    CONTROL "", IDC_LIST, WC_LISTVIEW, LVS_REPORT | LVS_SHOWSELALWAYS | LVS_NOSORTHEADER | WS_BORDER | WS_TABSTOP, 8, 8, 464, 200
+    CONTROL "", IDC_PROGRESS, PROGRESS_CLASS, WS_CHILD | WS_VISIBLE, 8, 214, 464, 4
+    LTEXT "", IDC_STATUS, 8, 231, 220, 10, SS_NOPREFIX
+    PUSHBUTTON "Copiar lista", IDC_COPY, 234, 228, 64, 14, WS_DISABLED
+    PUSHBUTTON "Guardar SHA256SUMS", IDC_SAVE, 302, 228, 104, 14, WS_DISABLED
+    DEFPUSHBUTTON "Cerrar", IDCANCEL, 410, 228, 58, 14
+END
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+STRINGTABLE
+BEGIN
+    IDS_KILL     "Force Close"
+    IDS_SHRED    "Shred File"
+    IDS_HASH     "Calculate Hashes"
+    IDS_VERIFY   "Verify Hash..."
+    IDS_LOCKS    "What's Using This?"
+    IDS_INFO     "File Info"
+    IDS_REBOOT   "Delete on Restart"
+    IDS_DUPES    "Find Duplicates"
+    IDS_CHECK    "Verify SHA256SUMS"
+    IDS_SHREDDIR "Shred Folder"
+    IDS_SUMSTYPE "Checksum list"
+END
+
+LANGUAGE LANG_SPANISH, SUBLANG_NEUTRAL
+STRINGTABLE
+BEGIN
+    IDS_KILL     "Forzar cierre"
+    IDS_SHRED    "Destruir archivo"
+    IDS_HASH     "Calcular hashes"
+    IDS_VERIFY   "Verificar hash..."
+    IDS_LOCKS    "¿Qué lo está usando?"
+    IDS_INFO     "Información"
+    IDS_REBOOT   "Borrar al reiniciar"
+    IDS_DUPES    "Buscar duplicados"
+    IDS_CHECK    "Verificar SHA256SUMS"
+    IDS_SHREDDIR "Destruir carpeta"
+    IDS_SUMSTYPE "Lista de sumas de verificación"
+END

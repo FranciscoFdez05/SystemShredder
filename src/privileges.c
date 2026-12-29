@@ -6,7 +6,7 @@
 #include "privileges.h"
 #include "log.h"
 
-bool priv_enable(const char* privName) {
+bool priv_enable(const wchar_t* privName) {
     HANDLE hToken;
     LUID luid;
     TOKEN_PRIVILEGES tp;
@@ -18,7 +18,7 @@ bool priv_enable(const char* privName) {
     }
 
     bool ok = false;
-    if (LookupPrivilegeValueA(NULL, privName, &luid)) {
+    if (LookupPrivilegeValueW(NULL, privName, &luid)) {
         tp.PrivilegeCount = 1;
         tp.Privileges[0].Luid = luid;
         tp.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;

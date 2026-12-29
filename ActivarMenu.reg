@@ -1,34 +1,158 @@
 Windows Registry Editor Version 5.00
 
+; Solo registra el menu. Lo normal es instalar con doble clic en ForceTool.exe.
+
+[-HKEY_CLASSES_ROOT\*\shell\ForceToolMenu]
+
 [HKEY_CLASSES_ROOT\*\shell\ForceToolMenu]
 "MUIVerb"="SystemShredder"
 "SubCommands"=""
 "Icon"="imageres.dll,79"
+"Position"="Top"
+"MultiSelectModel"="Player"
 
-[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\01Kill]
-"MUIVerb"="Force Kill"
-"Icon"="shell32.dll,240"
-
-[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\01Kill\command]
-@="\"C:\\Windows\\ForceTool.exe\" gui-kill \"%1\""
-
-[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\02Shred]
-"MUIVerb"="Shred File"
-"Icon"="shell32.dll,272"
-
-[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\02Shred\command]
-@="\"C:\\Windows\\ForceTool.exe\" gui-shred \"%1\""
-
-[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\03Hash]
-"MUIVerb"="Show Hash (SHA-256)"
+[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\01Hash]
+"MUIVerb"="@C:\\Program Files\\SystemShredder\\ForceTool.exe,-202"
 "Icon"="shell32.dll,166"
+"MultiSelectModel"="Player"
 
-[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\03Hash\command]
-@="\"C:\\Windows\\ForceTool.exe\" gui-hash \"%1\""
+[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\01Hash\command]
+@="\"C:\\Program Files\\SystemShredder\\ForceTool.exe\" gui-hash \"%1\""
+
+[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\02Verify]
+"MUIVerb"="@C:\\Program Files\\SystemShredder\\ForceTool.exe,-203"
+"Icon"="shell32.dll,165"
+"MultiSelectModel"="Single"
+
+[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\02Verify\command]
+@="\"C:\\Program Files\\SystemShredder\\ForceTool.exe\" gui-verify \"%1\""
+
+[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\03Info]
+"MUIVerb"="@C:\\Program Files\\SystemShredder\\ForceTool.exe,-205"
+"Icon"="shell32.dll,221"
+"MultiSelectModel"="Single"
+
+[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\03Info\command]
+@="\"C:\\Program Files\\SystemShredder\\ForceTool.exe\" gui-info \"%1\""
 
 [HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\04Locks]
-"MUIVerb"="Who Locks This?"
-"Icon"="shell32.dll,48"
+"MUIVerb"="@C:\\Program Files\\SystemShredder\\ForceTool.exe,-204"
+"Icon"="shell32.dll,22"
+"MultiSelectModel"="Player"
 
 [HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\04Locks\command]
-@="\"C:\\Windows\\ForceTool.exe\" gui-locks \"%1\""
+@="\"C:\\Program Files\\SystemShredder\\ForceTool.exe\" gui-locks \"%1\""
+
+[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\05Kill]
+"MUIVerb"="@C:\\Program Files\\SystemShredder\\ForceTool.exe,-200"
+"Icon"="shell32.dll,240"
+"MultiSelectModel"="Single"
+
+[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\05Kill\command]
+@="\"C:\\Program Files\\SystemShredder\\ForceTool.exe\" gui-kill \"%1\""
+
+[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\06Reboot]
+"MUIVerb"="@C:\\Program Files\\SystemShredder\\ForceTool.exe,-206"
+"Icon"="shell32.dll,112"
+"MultiSelectModel"="Player"
+
+[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\06Reboot\command]
+@="\"C:\\Program Files\\SystemShredder\\ForceTool.exe\" gui-reboot \"%1\""
+
+[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\07Shred]
+"MUIVerb"="@C:\\Program Files\\SystemShredder\\ForceTool.exe,-201"
+"Icon"="shell32.dll,271"
+"MultiSelectModel"="Player"
+
+[HKEY_CLASSES_ROOT\*\shell\ForceToolMenu\shell\07Shred\command]
+@="\"C:\\Program Files\\SystemShredder\\ForceTool.exe\" gui-shred \"%1\""
+
+[-HKEY_CLASSES_ROOT\Directory\shell\ForceToolMenu]
+
+[HKEY_CLASSES_ROOT\Directory\shell\ForceToolMenu]
+"MUIVerb"="SystemShredder"
+"SubCommands"=""
+"Icon"="imageres.dll,79"
+"Position"="Top"
+"MultiSelectModel"="Player"
+
+[HKEY_CLASSES_ROOT\Directory\shell\ForceToolMenu\shell\01Hash]
+"MUIVerb"="@C:\\Program Files\\SystemShredder\\ForceTool.exe,-202"
+"Icon"="shell32.dll,166"
+"MultiSelectModel"="Player"
+
+[HKEY_CLASSES_ROOT\Directory\shell\ForceToolMenu\shell\01Hash\command]
+@="\"C:\\Program Files\\SystemShredder\\ForceTool.exe\" gui-hash \"%1\""
+
+[HKEY_CLASSES_ROOT\Directory\shell\ForceToolMenu\shell\02Check]
+"MUIVerb"="@C:\\Program Files\\SystemShredder\\ForceTool.exe,-208"
+"Icon"="shell32.dll,165"
+"MultiSelectModel"="Single"
+
+[HKEY_CLASSES_ROOT\Directory\shell\ForceToolMenu\shell\02Check\command]
+@="\"C:\\Program Files\\SystemShredder\\ForceTool.exe\" gui-check \"%1\""
+
+[HKEY_CLASSES_ROOT\Directory\shell\ForceToolMenu\shell\03Dupes]
+"MUIVerb"="@C:\\Program Files\\SystemShredder\\ForceTool.exe,-207"
+"Icon"="shell32.dll,134"
+"MultiSelectModel"="Player"
+
+[HKEY_CLASSES_ROOT\Directory\shell\ForceToolMenu\shell\03Dupes\command]
+@="\"C:\\Program Files\\SystemShredder\\ForceTool.exe\" gui-dupes \"%1\""
+
+[HKEY_CLASSES_ROOT\Directory\shell\ForceToolMenu\shell\04Locks]
+"MUIVerb"="@C:\\Program Files\\SystemShredder\\ForceTool.exe,-204"
+"Icon"="shell32.dll,22"
+"MultiSelectModel"="Player"
+
+[HKEY_CLASSES_ROOT\Directory\shell\ForceToolMenu\shell\04Locks\command]
+@="\"C:\\Program Files\\SystemShredder\\ForceTool.exe\" gui-locks \"%1\""
+
+[HKEY_CLASSES_ROOT\Directory\shell\ForceToolMenu\shell\05Shred]
+"MUIVerb"="@C:\\Program Files\\SystemShredder\\ForceTool.exe,-209"
+"Icon"="shell32.dll,271"
+"MultiSelectModel"="Player"
+
+[HKEY_CLASSES_ROOT\Directory\shell\ForceToolMenu\shell\05Shred\command]
+@="\"C:\\Program Files\\SystemShredder\\ForceTool.exe\" gui-shred \"%1\""
+
+[-HKEY_CLASSES_ROOT\Directory\Background\shell\ForceToolMenu]
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\ForceToolMenu]
+"MUIVerb"="SystemShredder"
+"SubCommands"=""
+"Icon"="imageres.dll,79"
+"Position"="Top"
+"MultiSelectModel"="Single"
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\ForceToolMenu\shell\01Hash]
+"MUIVerb"="@C:\\Program Files\\SystemShredder\\ForceTool.exe,-202"
+"Icon"="shell32.dll,166"
+"MultiSelectModel"="Single"
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\ForceToolMenu\shell\01Hash\command]
+@="\"C:\\Program Files\\SystemShredder\\ForceTool.exe\" gui-hash \"%V\""
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\ForceToolMenu\shell\02Check]
+"MUIVerb"="@C:\\Program Files\\SystemShredder\\ForceTool.exe,-208"
+"Icon"="shell32.dll,165"
+"MultiSelectModel"="Single"
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\ForceToolMenu\shell\02Check\command]
+@="\"C:\\Program Files\\SystemShredder\\ForceTool.exe\" gui-check \"%V\""
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\ForceToolMenu\shell\03Dupes]
+"MUIVerb"="@C:\\Program Files\\SystemShredder\\ForceTool.exe,-207"
+"Icon"="shell32.dll,134"
+"MultiSelectModel"="Single"
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\ForceToolMenu\shell\03Dupes\command]
+@="\"C:\\Program Files\\SystemShredder\\ForceTool.exe\" gui-dupes \"%V\""
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\ForceToolMenu\shell\04Locks]
+"MUIVerb"="@C:\\Program Files\\SystemShredder\\ForceTool.exe,-204"
+"Icon"="shell32.dll,22"
+"MultiSelectModel"="Single"
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\ForceToolMenu\shell\04Locks\command]
+@="\"C:\\Program Files\\SystemShredder\\ForceTool.exe\" gui-locks \"%V\""

@@ -4,6 +4,7 @@
 #ifndef FT_UI_H
 #define FT_UI_H
 
+#include <stdbool.h>
 #include <stddef.h>
 
 /* Secuencias ANSI (se emiten solo si la salida admite color). */
@@ -30,9 +31,13 @@ const char* ui_seq(const char* ansi);
 /* Banner enmarcado con el nombre y la version. */
 void ui_banner(const char* version);
 
-/* Barra de progreso en una sola linea (solo en modo interactivo). */
+/* Barra de progreso en una sola línea, por stderr (solo en modo interactivo).
+ * ui_progress_end la borra si llegó a mostrarse. */
 void ui_progress(const char* label, double frac, double mbps);
 void ui_progress_end(void);
+
+/* Adaptador de la barra para hash_compute (HashProgressCb); nunca cancela. */
+bool ui_hash_progress(void* ctx, double frac, double mbps);
 
 /* Formatea un tamano en bytes de forma legible (p. ej. "3.4 MiB"). */
 void ui_human_size(unsigned long long bytes, char* out, size_t n);

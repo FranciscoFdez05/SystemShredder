@@ -1,6 +1,8 @@
 Windows Registry Editor Version 5.00
 
 ; Elimina el menu contextual de SystemShredder.
-; (No borra C:\Windows\ForceTool.exe; hazlo a mano o con uninstall.ps1.)
+; (No borra los programas; para eso, desinstala desde Configuracion.)
 
 [-HKEY_CLASSES_ROOT\*\shell\ForceToolMenu]
+[-HKEY_CLASSES_ROOT\Directory\shell\ForceToolMenu]
+[-HKEY_CLASSES_ROOT\Directory\Background\shell\ForceToolMenu]

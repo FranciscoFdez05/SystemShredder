@@ -1,178 +1,190 @@
 /*
- * locks.c - Implementacion de la deteccion de bloqueos (Restart Manager).
+ * locks.c - Implementación de la detección de bloqueos (Restart Manager).
  */
 #include <windows.h>
 #include <restartmanager.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <wchar.h>
 
 #include "locks.h"
 #include "process.h"
 #include "safety.h"
+#include "lang.h"
 #include "log.h"
 #include "util.h"
 
-#define FT_MAX_LOCKERS 64
+#define RM_CHUNK 500   /* archivos por sesión de Restart Manager */
 
-/* Rellena 'infos' con los procesos que bloquean 'path'.
- * A la entrada '*pCount' es la capacidad del array; a la salida, el numero
- * real de procesos encontrados. */
-static int enum_lockers(const wchar_t* path, RM_PROCESS_INFO* infos, UINT* pCount) {
+typedef struct { RM_PROCESS_INFO* v; UINT n, cap; } Lockers;
+
+static bool add_lockers(Lockers* l, const RM_PROCESS_INFO* infos, UINT n) {
+    for (UINT i = 0; i < n; i++) {
+        bool seen = false;
+        for (UINT k = 0; k < l->n && !seen; k++)
+            seen = l->v[k].Process.dwProcessId == infos[i].Process.dwProcessId;
+        if (seen) continue;
+        if (l->n == l->cap) {
+            UINT cap = l->cap ? l->cap * 2 : 16;
+            RM_PROCESS_INFO* p = (RM_PROCESS_INFO*)realloc(l->v, cap * sizeof *p);
+            if (!p) return false;
+            l->v = p;
+            l->cap = cap;
+        }
+        l->v[l->n++] = infos[i];
+    }
+    return true;
+}
+
+static int query_chunk(LPCWSTR* files, UINT count, Lockers* out) {
     DWORD session = 0;
     WCHAR key[CCH_RM_SESSION_KEY + 1] = {0};
-
-    if (RmStartSession(&session, 0, key) != ERROR_SUCCESS)
-        return FT_ERR_INTERNAL;
+    if (RmStartSession(&session, 0, key) != ERROR_SUCCESS) return FT_ERR_INTERNAL;
 
     int rc = FT_ERR_INTERNAL;
-    LPCWSTR files[1] = { path };
-
-    if (RmRegisterResources(session, 1, files, 0, NULL, 0, NULL) != ERROR_SUCCESS)
-        goto done;
-
-    UINT needed = 0, have = 0;
-    DWORD reason = 0;
-
-    /* Primera llamada para conocer cuantos procesos hay. */
-    DWORD r = RmGetList(session, &needed, &have, NULL, &reason);
-    if (r != ERROR_SUCCESS && r != ERROR_MORE_DATA) goto done;
-
-    if (needed == 0) { *pCount = 0; rc = FT_OK; goto done; }
-
-    UINT cap = (needed < *pCount) ? needed : *pCount;
-    have = cap;
-    r = RmGetList(session, &needed, &have, infos, &reason);
-    if (r == ERROR_SUCCESS || r == ERROR_MORE_DATA) {
-        *pCount = (have < cap) ? have : cap;
-        rc = FT_OK;
+    RM_PROCESS_INFO* infos = NULL;
+    if (RmRegisterResources(session, count, files, 0, NULL, 0, NULL) == ERROR_SUCCESS) {
+        /* La lista puede crecer entre llamadas: reintentar con más capacidad. */
+        UINT cap = 0;
+        for (int attempt = 0; attempt < 8; attempt++) {
+            UINT needed = 0, have = cap;
+            DWORD reason = 0;
+            DWORD r = RmGetList(session, &needed, &have, infos, &reason);
+            if (r == ERROR_SUCCESS) { if (add_lockers(out, infos, have)) rc = FT_OK; break; }
+            if (r != ERROR_MORE_DATA) break;
+            cap = needed + 8;
+            free(infos);
+            infos = (RM_PROCESS_INFO*)calloc(cap, sizeof *infos);
+            if (!infos) break;
+        }
     }
-
-done:
+    free(infos);
     RmEndSession(session);
     return rc;
 }
 
-static const char* app_type_name(RM_APP_TYPE t) {
+/* Obtiene los procesos, sin repetir, que bloquean los archivos.
+ * 'out->v' se libera con free(). */
+static int enum_lockers(const FileList* files, Lockers* out) {
+    ZeroMemory(out, sizeof *out);
+    static LPCWSTR chunk[RM_CHUNK];
+    int rc = FT_OK;
+    for (size_t i = 0; i < files->count && rc == FT_OK; ) {
+        UINT n = 0;
+        for (; i < files->count && n < RM_CHUNK; i++) chunk[n++] = files->items[i].path;
+        rc = query_chunk(chunk, n, out);
+    }
+    if (rc != FT_OK) { free(out->v); ZeroMemory(out, sizeof *out); }
+    return rc;
+}
+
+static const wchar_t* app_type_name(RM_APP_TYPE t) {
     switch (t) {
-        case RmUnknownApp:  return "desconocido";
-        case RmMainWindow:  return "app con ventana";
-        case RmOtherWindow: return "app (otra ventana)";
-        case RmService:     return "servicio";
-        case RmExplorer:    return "Explorador";
-        case RmConsole:     return "consola";
-        case RmCritical:    return "proceso critico";
-        default:            return "?";
+        case RmMainWindow:  return wtr(L"app con ventana");
+        case RmOtherWindow: return wtr(L"app (otra ventana)");
+        case RmService:     return wtr(L"servicio");
+        case RmExplorer:    return wtr(L"Explorador");
+        case RmConsole:     return wtr(L"consola");
+        case RmCritical:    return wtr(L"proceso crítico");
+        default:            return wtr(L"desconocido");
     }
 }
 
-static const wchar_t* app_type_namew(RM_APP_TYPE t) {
-    switch (t) {
-        case RmUnknownApp:  return L"desconocido";
-        case RmMainWindow:  return L"app con ventana";
-        case RmOtherWindow: return L"app (otra ventana)";
-        case RmService:     return L"servicio";
-        case RmExplorer:    return L"Explorador";
-        case RmConsole:     return L"consola";
-        case RmCritical:    return L"proceso critico";
-        default:            return L"?";
-    }
+static void print_lockers(const RM_PROCESS_INFO* infos, UINT n) {
+    for (UINT i = 0; i < n; i++)
+        printf("    PID %-6lu  %-18s  %s\n",
+               (unsigned long)infos[i].Process.dwProcessId,
+               u8(app_type_name(infos[i].ApplicationType)), u8(infos[i].strAppName));
+    fflush(stdout);
 }
 
-int locks_describe(const wchar_t* path, wchar_t* out, size_t outCount, int* outLockers) {
+int locks_describe(const FileList* files, wchar_t* out, size_t outCount, int* outLockers) {
     if (outCount) out[0] = L'\0';
-    if (outLockers) *outLockers = 0;
+    *outLockers = 0;
 
-    if (GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES)
-        return FT_ERR_NOTFOUND;
+    Lockers l;
+    int rc = enum_lockers(files, &l);
+    if (rc != FT_OK) return rc;
 
-    RM_PROCESS_INFO infos[FT_MAX_LOCKERS];
-    UINT n = FT_MAX_LOCKERS;
-    if (enum_lockers(path, infos, &n) != FT_OK)
-        return FT_ERR_INTERNAL;
-
-    if (outLockers) *outLockers = (int)n;
-    if (n == 0) {
-        _snwprintf(out, outCount, L"Ningun proceso mantiene bloqueado el archivo.");
-        out[outCount - 1] = L'\0';
-        return FT_OK;
-    }
-
-    size_t used = 0;
-    for (UINT i = 0; i < n && used < outCount; i++) {
-        int w = _snwprintf(out + used, outCount - used,
-                           L"\x2022 PID %lu  (%ls)  %ls\n",
-                           (unsigned long)infos[i].Process.dwProcessId,
-                           app_type_namew(infos[i].ApplicationType),
-                           infos[i].strAppName);
-        if (w < 0) break;
-        used += (size_t)w;
-    }
-    out[outCount - 1] = L'\0';
+    *outLockers = (int)l.n;
+    if (l.n == 0) wfmt(out, outCount, L"Ningún programa lo está usando.");
+    for (UINT i = 0; i < l.n; i++)
+        wappend(out, outCount, L"• %s  (PID %lu, %s)\n", l.v[i].strAppName,
+                (unsigned long)l.v[i].Process.dwProcessId, app_type_name(l.v[i].ApplicationType));
+    free(l.v);
     return FT_OK;
 }
 
-int locks_show(const wchar_t* path) {
-    if (GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES) {
-        log_err("El archivo no existe o es inaccesible: %s", u8(path));
-        return FT_ERR_NOTFOUND;
+int locks_kill_holders(const FileList* files, const Options* opt) {
+    Lockers l;
+    int rc = enum_lockers(files, &l);
+    if (rc != FT_OK) return rc;
+    if (l.n == 0) return FT_OK;
+
+    if (!opt->quiet) {
+        log_step("%u proceso(s) lo bloquean:", l.n);
+        print_lockers(l.v, l.n);
+    }
+    if (!safety_confirm(opt, "Se cerrarán los procesos que bloquean", files->items[0].path)) {
+        free(l.v);
+        return FT_ERR_ABORTED;
     }
 
-    RM_PROCESS_INFO infos[FT_MAX_LOCKERS];
-    UINT n = FT_MAX_LOCKERS;
-    if (enum_lockers(path, infos, &n) != FT_OK) {
-        log_err("No se pudo consultar los bloqueos del archivo.");
-        return FT_ERR_INTERNAL;
-    }
-    if (n == 0) {
-        log_ok("Ningun proceso mantiene bloqueado: %s", u8(path));
-        return FT_OK;
-    }
-
-    log_step("%u proceso(s) bloquean: %s", n, u8(path));
-    for (UINT i = 0; i < n; i++) {
-        log_info("PID %-6lu  %-18s  %s",
-                 (unsigned long)infos[i].Process.dwProcessId,
-                 app_type_name(infos[i].ApplicationType),
-                 u8(infos[i].strAppName));
-    }
-    return FT_OK;
-}
-
-int locks_kill_holders(const wchar_t* path, const Options* opt) {
-    RM_PROCESS_INFO infos[FT_MAX_LOCKERS];
-    UINT n = FT_MAX_LOCKERS;
-    if (enum_lockers(path, infos, &n) != FT_OK) {
-        log_warn("No se pudo consultar los bloqueos; se continuara igualmente.");
-        return FT_OK;  /* no es fatal para el shred */
-    }
-    if (n == 0) {
-        log_info("Ningun proceso bloquea el archivo.");
-        return FT_OK;
-    }
-
-    log_step("%u proceso(s) bloquean el archivo:", n);
-    for (UINT i = 0; i < n; i++) {
-        log_info("PID %-6lu  %-18s  %s",
-                 (unsigned long)infos[i].Process.dwProcessId,
-                 app_type_name(infos[i].ApplicationType),
-                 u8(infos[i].strAppName));
-    }
-
-    if (!safety_confirm(opt, "Cerrar los procesos que bloquean el archivo", path)) {
-        log_info("No se cerraran los procesos bloqueantes.");
-        return FT_OK;
-    }
-
-    DWORD selfPid = GetCurrentProcessId();
-    for (UINT i = 0; i < n; i++) {
-        DWORD pid = infos[i].Process.dwProcessId;
-        if (pid == selfPid) continue;
-        if (infos[i].ApplicationType == RmCritical) {
-            log_warn("Se omite el proceso critico PID %lu (%s).",
-                     (unsigned long)pid, u8(infos[i].strAppName));
+    UINT killed = 0;
+    for (UINT i = 0; i < l.n; i++) {
+        const RM_PROCESS_INFO* p = &l.v[i];
+        if (p->ApplicationType == RmCritical && !opt->force) {
+            log_warn("Se omite el proceso crítico PID %lu (%s).",
+                     (unsigned long)p->Process.dwProcessId, u8(p->strAppName));
             continue;
         }
-        process_kill_by_pid(pid);
+        killed += process_kill_by_pid(p->Process.dwProcessId, &p->Process.ProcessStartTime, opt->force) == FT_OK;
     }
+    free(l.v);
+    if (killed == l.n) return FT_OK;
+    return killed ? FT_ERR_PARTIAL : FT_ERR_DENIED;
+}
+
+static int list_targets(const Options* opt, FileList* files) {
+    ZeroMemory(files, sizeof *files);
+    for (int i = 0; i < opt->ntargets; i++) {
+        int rc = filelist_add(files, opt->targets[i]);
+        if (rc == FT_OK) continue;
+        log_err("El archivo no existe o es inaccesible: %s", u8(opt->targets[i]));
+        filelist_free(files);
+        return rc;
+    }
+    if (files->failed) log_warn("Algunos archivos o carpetas no se pudieron leer.");
     return FT_OK;
+}
+
+int locks_command(const Options* opt) {
+    FileList files;
+    int rc = list_targets(opt, &files);
+    if (rc != FT_OK) return rc;
+
+    Lockers l;
+    rc = enum_lockers(&files, &l);
+    if (rc != FT_OK)   log_err("No se pudieron consultar los bloqueos.");
+    else if (l.n == 0) log_ok("Ningún programa lo está usando.");
+    else {
+        log_step("%u proceso(s) lo bloquean:", l.n);
+        print_lockers(l.v, l.n);
+    }
+    free(l.v);
+    filelist_free(&files);
+    return rc;
+}
+
+int locks_unlock_command(const Options* opt) {
+    FileList files;
+    int rc = list_targets(opt, &files);
+    if (rc != FT_OK) return rc;
+    rc = locks_kill_holders(&files, opt);
+    if (rc == FT_OK)                log_ok("Sin bloqueos.");
+    else if (rc == FT_ERR_ABORTED)  log_info("Operación cancelada por el usuario.");
+    else if (rc == FT_ERR_INTERNAL) log_err("No se pudieron consultar los bloqueos.");
+    else                            log_err("Algunos procesos no pudieron cerrarse.");
+    filelist_free(&files);
+    return rc;
 }

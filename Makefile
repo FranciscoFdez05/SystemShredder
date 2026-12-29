@@ -1,31 +1,44 @@
 # Makefile para ForceTool / SystemShredder (MinGW-w64 / MSYS2)
 #
-#   make            Compila ForceTool.exe (optimizado, subsistema GUI).
-#   make debug      Compila con simbolos de depuracion y sin optimizar.
-#   make clean      Elimina los artefactos de compilacion.
+#   make            Compila ForceTool.exe (GUI) y ftool.exe (consola).
+#   make debug      Compila con símbolos de depuración y sin optimizar.
+#   make test       Compila y ejecuta las pruebas.
+#   make clean      Elimina los artefactos de compilación.
+#
+# Con Visual Studio (sin MinGW) use build.ps1.
 
-CC      := gcc
-WINDRES := windres
-CFLAGS  := -O2 -s -Wall -Wextra -std=c11 -D_WIN32_WINNT=0x0600
-LDFLAGS := -mwindows
-LDLIBS  := -ladvapi32 -luser32 -lkernel32 -lshell32 -lbcrypt -lrstrtmgr -lcomctl32 -lole32
-SRC     := $(wildcard src/*.c)
-RC      := src/resource.rc
-RES     := src/resource.o
-TARGET  := ForceTool.exe
+CC       := gcc
+WINDRES  := windres
+OPT      := -O2 -s
+CFLAGS   := -Wall -Wextra -std=c11 -D_WIN32_WINNT=0x0A00 -DUNICODE -D_UNICODE
+LDLIBS   := -ladvapi32 -luser32 -lgdi32 -lkernel32 -lshell32 -lbcrypt -lrstrtmgr -lcomctl32 \
+            -lole32 -lwintrust -lcrypt32 -lntdll -luuid -lshlwapi
+SRC      := $(wildcard src/*.c)
+HDR      := $(wildcard src/*.h)
+RES      := src/resource.o src/resource-cli.o
+RES_DEPS := src/resource.rc src/resource.h src/version.h src/app.manifest assets/logo.ico
 
-.PHONY: all debug clean
+.PHONY: all debug test clean
 
-all: $(TARGET)
+all: ForceTool.exe ftool.exe
 
-$(RES): $(RC) src/app.manifest
-	$(WINDRES) $(RC) -O coff -o $(RES) -I src
+src/resource.o: $(RES_DEPS)
+	$(WINDRES) src/resource.rc -O coff -o $@ -I src
 
-$(TARGET): $(SRC) $(RES)
-	$(CC) $(CFLAGS) $(LDFLAGS) $(SRC) $(RES) -o $@ $(LDLIBS)
+src/resource-cli.o: $(RES_DEPS)
+	$(WINDRES) src/resource.rc -O coff -o $@ -I src -DFT_CLI
 
-debug: CFLAGS := -O0 -g -Wall -Wextra -std=c11 -D_WIN32_WINNT=0x0600
+ForceTool.exe: $(SRC) $(HDR) src/resource.o
+	$(CC) $(OPT) $(CFLAGS) -mwindows $(SRC) src/resource.o -o $@ $(LDLIBS)
+
+ftool.exe: $(SRC) $(HDR) src/resource-cli.o
+	$(CC) $(OPT) $(CFLAGS) -mconsole $(SRC) src/resource-cli.o -o $@ $(LDLIBS)
+
+debug: OPT := -O0 -g
 debug: all
 
+test: all
+	powershell -NoProfile -ExecutionPolicy Bypass -File tests/run-tests.ps1
+
 clean:
-	-rm -f $(TARGET) $(RES)
+	-rm -f ForceTool.exe ftool.exe $(RES)

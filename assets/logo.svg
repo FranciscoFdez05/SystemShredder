@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="t">
+  <title id="t">SystemShredder</title>
+  <!-- Fondo -->
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="#14263A"/>
+  <!-- Documento con la esquina doblada -->
+  <path d="M76 40h72l36 36v58H64V52a12 12 0 0 1 12-12z" fill="#F4F8FB"/>
+  <path d="M148 40l36 36h-28a8 8 0 0 1-8-8z" fill="#AFC3D4"/>
+  <!-- Marca de verificación -->
+  <path d="M91 99l17 17 32-32" fill="none" stroke="#1FA871" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Ranura de la destructora -->
+  <rect x="40" y="134" width="176" height="20" rx="10" fill="#3DDC97"/>
+  <!-- Tiras -->
+  <g fill="#F4F8FB">
+    <path d="M64 162h16v34a8 8 0 0 1-16 0z"/>
+    <path d="M90 162h16v50a8 8 0 0 1-16 0z"/>
+    <path d="M116 162h16v26a8 8 0 0 1-16 0z"/>
+    <path d="M142 162h16v44a8 8 0 0 1-16 0z"/>
+    <path d="M168 162h16v30a8 8 0 0 1-16 0z"/>
+  </g>
+</svg>

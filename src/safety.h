@@ -8,10 +8,11 @@
 #include <wchar.h>
 #include "common.h"
 
-/* True si la ruta apunta a una ubicacion critica del sistema. */
+/* True si la ruta apunta a una ubicación crítica del sistema. Resuelve antes
+ * rutas relativas, nombres cortos (PROGRA~1), enlaces y uniones. */
 bool safety_is_protected_path(const wchar_t* path);
 
-/* Pide confirmacion al usuario (devuelve true si --yes esta activo). */
+/* Pide confirmación al usuario (devuelve true si --yes está activo). */
 bool safety_confirm(const Options* opt, const char* action, const wchar_t* path);
 
 #endif /* FT_SAFETY_H */

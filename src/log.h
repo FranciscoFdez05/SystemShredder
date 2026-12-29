@@ -6,6 +6,8 @@
 
 #include <stdbool.h>
 
+/* Los pasos, detalles, avisos y errores van a stderr; los resultados, a stdout.
+ * Así la salida se puede redirigir o encadenar sin ruido. */
 void log_set_quiet(bool quiet);
 
 void log_step(const char* fmt, ...);  /* paso en curso   (cian  »)  */
