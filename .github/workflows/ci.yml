@@ -16,6 +16,7 @@ defaults:
 jobs:
   compilar:
     runs-on: windows-2025
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - run: python tests/check-strings.py
@@ -28,6 +29,7 @@ jobs:
 
   mingw:
     runs-on: windows-2025
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - run: mingw32-make test
@@ -42,8 +44,7 @@ jobs:
           - { os: windows-2025, arch: x86 }
           - { os: windows-11-arm, arch: arm64 }
     runs-on: ${{ matrix.os }}
-    env:
-      GH_TOKEN: ${{ github.token }}
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -62,6 +63,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [mingw, probar]
     runs-on: windows-2025
+    timeout-minutes: 10
     permissions:
       contents: write
     env:

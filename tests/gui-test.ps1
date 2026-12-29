@@ -15,11 +15,12 @@ public static class Win {
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, StringBuilder l);
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, string l);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, StringBuilder l, uint f, uint ms, out IntPtr r);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, string l, uint f, uint ms, out IntPtr r);
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
     [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h, int id);
-    public static string Text(IntPtr h) { var b = new StringBuilder(1024); SendMessage(h, 0x0D, (IntPtr)1024, b); return b.ToString(); }
+    public static string Text(IntPtr h) { var b = new StringBuilder(1024); IntPtr r; SendMessageTimeout(h, 0x0D, (IntPtr)1024, b, 2, 5000, out r); return b.ToString(); }
+    public static void SetText(IntPtr h, string s) { IntPtr r; SendMessageTimeout(h, 0x0C, IntPtr.Zero, s, 2, 5000, out r); }
     static string Class(IntPtr h) { var b = new StringBuilder(256); GetClassName(h, b, 256); return b.ToString(); }
     public static IntPtr Top(int pid, IntPtr not) {
         IntPtr r = IntPtr.Zero;
@@ -51,7 +52,8 @@ try {
     [IO.File]::WriteAllText("$dir\abc.txt", 'abc')
     # wscript no tiene consola: equivale a un doble clic.
     [IO.File]::WriteAllText("$dir\abrir.vbs", "CreateObject(""WScript.Shell"").Run """"""$dir\portable.exe""""""")
-    Start-Process wscript.exe "`"$dir\abrir.vbs`"" -Wait
+    # Sin -Wait: esperaría también a que se cerrase el portable.
+    Start-Process wscript.exe "`"$dir\abrir.vbs`""
     for ($i = 0; $i -lt 50 -and -not $p; $i++) {
         Start-Sleep -Milliseconds 200
         $p = Get-Process portable -ErrorAction SilentlyContinue | Where-Object Path -eq "$dir\portable.exe" | Select-Object -First 1
@@ -61,7 +63,7 @@ try {
     [void][Win]::PostMessage($home1, 0x466, [IntPtr]103, [IntPtr]0)    # Elegir archivos
     $dlg = Wait-Window $home1
     $edit = [Win]::Child([Win]::Child($dlg, 'ComboBoxEx32'), 'Edit')
-    [void][Win]::SendMessage($edit, 0x0C, [IntPtr]::Zero, "$dir\abc.txt")
+    [Win]::SetText($edit, "$dir\abc.txt")
     [void][Win]::PostMessage([Win]::GetDlgItem($dlg, 1), 0xF5, [IntPtr]0, [IntPtr]0)   # Abrir
     Start-Sleep 1
     $pick = Wait-Window $dlg

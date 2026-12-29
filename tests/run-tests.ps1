@@ -8,6 +8,8 @@
 # ============================================================================
 param([string]$Exe = (Join-Path $PSScriptRoot '..\ftool.exe'))
 
+# GitHub Actions usa 'Stop', que cortaría la prueba con cada error provocado.
+$ErrorActionPreference = 'Continue'
 $Exe = (Resolve-Path $Exe).Path
 $dir = Join-Path ([IO.Path]::GetTempPath()) ('ftool test ñ ' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory $dir -ErrorAction Stop | Out-Null

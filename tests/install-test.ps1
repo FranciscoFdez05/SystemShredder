@@ -39,10 +39,14 @@ if ($Arch -eq 'x86') {
 }
 
 Write-Host 'versión anterior (2.0)'
-gh release download V2.0 -D old -R FranciscoFdez05/SystemShredder
-Copy-Item old\ForceTool.exe $env:SystemRoot
-reg.exe import old\ActivarMenu.reg 2>$null
+# La 2.0 era un ForceTool.exe copiado en Windows más este .reg. Del programa solo
+# importa que el archivo esté ahí, así que lo sustituye una copia cualquiera.
 $ErrorActionPreference = 'Continue'
+New-Item -ItemType Directory old -Force | Out-Null
+git fetch -q --depth 1 origin tag V2.0
+git --work-tree=old checkout -q V2.0 -- ActivarMenu.reg
+Copy-Item $Setup "$env:SystemRoot\ForceTool.exe"
+reg.exe import old\ActivarMenu.reg 2>$null
 Check 'queda instalada' ((Test-Path "$env:SystemRoot\ForceTool.exe") -and (Test-Path -LiteralPath "$menu\shell\02Shred"))
 # Dato ajeno que debe sobrevivir: otro programa abre los .sfv.
 New-Item 'HKLM:\Software\Classes\.sfv' -Value 'Otro.Programa' -Force | Out-Null
