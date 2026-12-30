@@ -1,191 +1,237 @@
-[🇪🇸 Español](docs/README-ESP.md) | [🇬🇧 English](README.md)
+<p align="center">
+	<a href="README.md"><img src="https://img.shields.io/badge/Espa%C3%B1ol-238636?style=for-the-badge" alt="Español (idioma actual)" /></a>
+	<a href="README.en.md"><img src="https://img.shields.io/badge/English-30363D?style=for-the-badge" alt="Read in English" /></a>
+</p>
 
-# ForceTool / SystemShredder
----
-![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-3DDC97)
+<p align="center">
+	<img src="assets/logo.svg" alt="Logo de SystemShredder" width="140" />
+</p>
 
-Native Windows utility written in C to manage locked processes and files
-through the Windows API. It terminates stubborn processes, reveals what holds a
-file open, securely destroys files (multi-pass overwrite) and computes file
-hashes — all through **native windows** from the context menu, or from the
-command line.
+<h1 align="center">SystemShredder</h1>
 
-![alt text](img/image.png)
+<p align="center">
+	<a href="https://github.com/FranciscoFdez05/SystemShredder/releases/latest"><img src="https://img.shields.io/badge/versi%C3%B3n-1.0.0-3DDC97" alt="Versión 1.0.0" /></a>
+	<a href="https://github.com/FranciscoFdez05/SystemShredder/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/FranciscoFdez05/SystemShredder/ci.yml?branch=main&label=CI&logo=github" alt="Estado del CI" /></a>
+	<a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-blue" alt="Licencia MIT" /></a>
+</p>
 
-## ✨ Features ✨ 
----
-* **Hashing** — CRC32, MD5, SHA-1, SHA-256 (default), SHA-384 and SHA-512 in a
-  single read, computed in parallel through the native **BCrypt (CNG)** API.
-* **Integrity checks** — verify a file against a published hash (algorithm
-  auto-detected), check `SHA256SUMS` / `.md5` / `.sfv` lists and compare two
-  files byte by byte.
-* **Secure Shred** — random passes plus a final zero pass, **verification read
-  from disk**, alternate data streams, **name obfuscation and truncation**, and
-  a **reboot-delete fallback**. Links are never followed.
-* **Locks** — uses the **Restart Manager API** to show, and optionally close,
-  the programs that have a file open.
-* **Force Kill** — terminates processes by **name** or **PID** using
-  `SeDebugPrivilege`; processes critical to Windows are refused.
-* **File info** — Authenticode signature, Internet origin (*Mark of the Web*),
-  dates and hidden streams.
-* **Native GUI** — real windows with live progress, no console flashes;
-  elevates via **UAC** only when needed.
-* **Safety** — protects critical system paths (unless `--force`), confirms
-  before destroying (unless `-y`), and uses clear exit codes.
+<p align="center">
+	<img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Compatible con Windows 10 y 11" />
+	<img src="https://img.shields.io/badge/arquitectura-x64%20%7C%20x86%20%7C%20ARM64-6E7681" alt="Arquitecturas x64, x86 y ARM64" />
+	<img src="https://img.shields.io/badge/C-11-A8B9CC" alt="Escrito en C11" />
+</p>
 
-## 🖥️ Requirements
----
-* **Operating System:** Windows 10 / 11.
-* **Compiler** (only to build it): MinGW-w64 (GCC + `windres`) or Visual Studio with C++ tools.
-* **Permissions:** `kill`, `unlock` and `shred` may need Administrator (the
-  context menu elevates via UAC); the rest do not.
+SystemShredder es una utilidad de Windows para comprobar, desbloquear y destruir archivos desde el clic derecho o la línea de comandos. Calcula y verifica hashes, muestra qué programa tiene abierto un archivo, cierra procesos que no responden y borra archivos sobrescribiendo su contenido. Es para quien necesita estas tareas a mano, con ventanas o en scripts.
 
-## 📦 Installation Guide ⚙️
----
-| Windows | Installer | Portable | Command line |
-| --- | --- | --- | --- |
-| 64-bit (AMD/Intel) | [Setup](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SystemShredder-1.0.0-win-x64-setup.exe) | [Portable](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SystemShredder-1.0.0-win-x64-portable.exe) | [CLI](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/systemshredder-cli-1.0.0-win-x64.exe) |
-| ARM | [Setup](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SystemShredder-1.0.0-win-arm64-setup.exe) | [Portable](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SystemShredder-1.0.0-win-arm64-portable.exe) | [CLI](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/systemshredder-cli-1.0.0-win-arm64.exe) |
-| 32-bit | [Setup](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SystemShredder-1.0.0-win-x86-setup.exe) | [Portable](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SystemShredder-1.0.0-win-x86-portable.exe) | [CLI](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/systemshredder-cli-1.0.0-win-x86.exe) |
+> [!NOTE]
+> SystemShredder es un proyecto independiente. No es un producto oficial de Microsoft ni de VirusTotal ni está respaldado por esas empresas.
 
-**Installer** (recommended): open it → **Install**. It asks for administrator
-once, installs to *Program Files*, adds SystemShredder to the top of the
-right-click menu and to the Start menu, and makes `ftool` available in new
-terminals. It upgrades any previous version.
+<p align="center">
+	<img src="assets/preview.png" alt="Ventana de verificación de SystemShredder con doce archivos correctos y uno alterado" width="840" />
+</p>
 
-**Portable:** a single `.exe` that needs no installation. Open it and choose
-files, or drag them onto it. **Command line:** `ftool` as a single file.
+## ✨ Características ✨
 
-The programs are not digitally signed, so Windows SmartScreen may show a warning.
-Check your download with [`SHA256SUMS`](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SHA256SUMS). See the
-[changelog](CHANGELOG.md) and the [documentation](DOCUMENTATION.en.md).
+- **Hashes:** CRC32, MD5, SHA-1, SHA-256, SHA-384 y SHA-512 en una sola lectura, calculados en paralelo.
+- **Verificación:** compara un archivo con su hash publicado, comprueba listas `SHA256SUMS`, `.md5` o `.sfv` y compara dos archivos byte a byte.
+- **Destrucción segura:** sobrescribe con datos aleatorios y una pasada final de ceros, lo verifica en el disco, oculta el nombre y borra. Incluye los flujos alternativos y nunca sigue enlaces.
+- **Bloqueos:** muestra los programas que usan un archivo o una carpeta y permite cerrarlos.
+- **Cierre forzado:** termina procesos por nombre o PID y rechaza los críticos para Windows.
+- **Información:** firma digital, origen de Internet, fechas y flujos ocultos.
+- **Duplicados:** agrupa los archivos idénticos de una carpeta. Solo informa; nunca borra.
+- **Protección:** rechaza las rutas críticas del sistema y pide confirmación antes de destruir.
+- **Dos idiomas:** español e inglés, según el idioma de Windows.
 
-**From source:** right-click `install.ps1` → *Run with PowerShell*; it builds and
-opens the installer. To build only: `.\build.ps1` (MinGW-w64 or Visual Studio) or
-`make`.
+## 🖥 Requisitos
 
-**Uninstall:** Settings → Apps → SystemShredder, or `ForceTool.exe` →
-*Uninstall*.
+**Para usarlo**
 
-**Not in the first menu?**
-* *Windows 11 Explorer* with the new menu lists it under *Show more options*
-  (Shift + right-click opens that menu directly). With the classic menu it is
-  already in the first one.
-* *Files*: Settings → General → context menu options, turn off moving shell
-  extensions to a submenu (the wording varies by version).
-* *rustyfiles*: Settings → Context menu → turn off *Move shell extensions to a
-  submenu*.
+- Windows 10 u 11.
+- Permisos de administrador para instalarlo, cerrar procesos ajenos y borrar al reiniciar. Las ventanas los piden por UAC, también para destruir archivos; `ftool shred` solo los necesita si tu usuario no puede modificar el archivo. El resto de acciones funciona sin ellos.
 
-## 📋 Usage Guide 🕹️
----
-### Context Menu (recommended)
-Right-click → **SystemShredder**. The menu follows the Windows language
-(Spanish, or English for any other). Selecting several items opens one window
-for all of them.
+**Para compilarlo**
 
-| On files | What it does |
-| --- | --- |
-| Calculate Hashes | Every hash at once, with *Copy*, *Save .sha256* and *VirusTotal*. |
-| Verify Hash... | Compares with the clipboard, a `.sha256` next to it, or checks a whole list. |
-| File Info | Signature, origin, dates and hidden streams; can remove the Internet mark. |
-| What's Using This? | Lists the programs using the file and can close them. |
-| Force Close | Closes the program. On a document, offers to close whatever has it open. |
-| Delete on Restart | For files that refuse to go away. Does not overwrite. |
-| Shred File | Overwrites, verifies and deletes. |
+- Visual Studio con las herramientas de C++, o MinGW-w64 (`gcc` y `windres`).
+- Python 3, solo para comprobar las traducciones.
 
-| On folders (*) | What it does |
-| --- | --- |
-| Calculate Hashes | Lists the SHA-256 of all its files and can save a `SHA256SUMS`. |
-| Verify SHA256SUMS | Checks the folder against its checksum file, in green or red. |
-| Find Duplicates | Groups identical files. It only reports; it never deletes. |
-| What's Using This? | Programs using any file inside. |
-| Shred Folder | Destroys the folder and everything in it. |
+## 📦 Guía de instalación ⚙
 
-(*) Also on the empty area of an open folder, except *Shred Folder*.
+### Instalador
 
-**Other file managers.** Those that show the Windows context menu get the same
-entries. For the rest, use **Send to → SystemShredder**, drag files onto
-`ForceTool.exe`, or set up a custom command `ForceTool.exe "<path>"`: it asks
-what to do with them.
+1. Descarga el archivo para tu equipo:
 
-Double-clicking `.sha256`, `.sha512`, `.sha1`, `.md5` or `.sfv` checks the list,
-unless another program already opens them. *VirusTotal* opens the web page for
-that SHA-256 in your browser: only the hash is sent, never the file.
+   | Equipo | Instalador | Portable | Línea de comandos |
+   |---|---|---|---|
+   | Windows de 64 bits (AMD/Intel) | [Instalador](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SystemShredder-1.0.0-win-x64-setup.exe) | [Portable](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SystemShredder-1.0.0-win-x64-portable.exe) | [CLI](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/systemshredder-cli-1.0.0-win-x64.exe) |
+   | Windows en ARM | [Instalador](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SystemShredder-1.0.0-win-arm64-setup.exe) | [Portable](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SystemShredder-1.0.0-win-arm64-portable.exe) | [CLI](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/systemshredder-cli-1.0.0-win-arm64.exe) |
+   | Windows de 32 bits | [Instalador](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SystemShredder-1.0.0-win-x86-setup.exe) | [Portable](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SystemShredder-1.0.0-win-x86-portable.exe) | [CLI](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/systemshredder-cli-1.0.0-win-x86.exe) |
 
-Destructive actions ask for confirmation and request admin via UAC.
+2. Abre el instalador, elige **Instalar** y acepta el aviso de administrador.
 
-### Command line
-Use `ftool.exe` in terminals and scripts. `ForceTool.exe` accepts the same
-commands, but as a GUI program the shell does not wait for it to finish.
+Añade SystemShredder al menú del clic derecho, a *Enviar a* y al menú Inicio, y deja el comando `ftool` disponible en las consolas nuevas. El icono del escritorio es opcional. Si ya tenías otra versión, la actualiza.
 
-```
-ftool hash    <file...>        Compute hashes (wildcards allowed)
-ftool verify  <file> [hash]    Check a file against a hash or its .sha256/.md5 file
-ftool check   <sums>           Check a list (SHA256SUMS, .md5, .sfv...)
-ftool compare <a> <b>          Compare two files byte by byte
-ftool dupes   <folder...>      Find duplicate files (report only)
-ftool info    <file>           Dates, origin, digital signature, hidden streams
-ftool unblock <file>           Remove the "downloaded from the Internet" mark
-ftool shred   <path...>        Overwrite, verify and delete files
-ftool reboot-delete <file...>  Delete on next restart, without overwriting
-ftool locks   <path...>        Show which processes lock files or folders
-ftool unlock  <path...>        Close the processes that lock them
-ftool kill    <process|pid>    Terminate processes by name or PID
-ftool help | version
-```
+Los programas no llevan firma digital, así que Windows SmartScreen puede mostrar una advertencia. Puedes comprobar la descarga con [`SHA256SUMS`](https://github.com/FranciscoFdez05/SystemShredder/releases/download/v1.0.0/SHA256SUMS).
 
-| Option            | Description                                                  |
-| ----------------- | ------------------------------------------------------------ |
-| `--algo <alg>`    | `crc32`, `md5`, `sha1`, `sha256` (default), `sha384`, `sha512`, `all`, or a comma-separated list. |
-| `--out <file>`    | `hash`: save the sums to a file that `check` can read.       |
-| `--passes <n>`    | `shred`: passes, 0 to 99 (default `3`; `0` = delete only).   |
-| `--no-verify`     | `shred`: do not re-read the disk to verify the wipe.         |
-| `-r, --recursive` | `hash` and `shred`: include whole folders.                   |
-| `-y, --yes`       | Do not ask for confirmation.                                 |
-| `-f, --force`     | Allow protected system paths and critical processes.         |
-| `-q, --quiet`     | Show only results, warnings and errors.                      |
+### Portable y línea de comandos
+
+Funcionan sin instalar nada:
+
+- **Portable:** ábrelo para elegir archivos, o arrástralos sobre él.
+- **Línea de comandos:** los mismos comandos que `ftool`, para terminales y scripts.
+
+### Desde el código
+
+1. Clona el repositorio:
+
+   ```powershell
+   git clone https://github.com/FranciscoFdez05/SystemShredder.git
+   cd SystemShredder
+   ```
+
+2. Compila `ForceTool.exe` y `ftool.exe`. Con MinGW-w64 también sirve `make`:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File build.ps1
+   ```
+
+3. Para instalarlos, abre `ForceTool.exe` y elige **Instalar**, o usa `install.ps1`, que además compila los programas si faltan. También puedes hacer clic derecho en él y elegir *Ejecutar con PowerShell*:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File install.ps1
+   ```
+
+Para firmar los programas, consulta [Firma digital](DOCUMENTACION.md#firma-digital).
+
+### Desinstalar
+
+Ve a Configuración → Aplicaciones → SystemShredder, o abre SystemShredder desde el menú Inicio y elige **Desinstalar**.
+
+## 📋 Guía de uso 🕹
+
+> [!WARNING]
+> SystemShredder destruye archivos de forma irreversible y cierra procesos. Úsalo solo en sistemas y datos que te pertenezcan o que estés autorizado a gestionar. El autor no se responsabiliza de la pérdida de datos.
+
+### Menú contextual
+
+Haz clic derecho en un archivo o una carpeta y elige **SystemShredder**. Si seleccionas varios elementos, se abre una sola ventana para todos.
+
+| En archivos | Qué hace |
+|---|---|
+| Calcular hashes | Todos los hashes a la vez, con *Copiar*, *Guardar .sha256* y *VirusTotal* |
+| Verificar hash... | Compara con el portapapeles o el archivo de sumas contiguo, o comprueba una lista entera |
+| Información | Firma, origen, fechas y flujos ocultos; permite quitar la marca de Internet |
+| ¿Qué lo está usando? | Muestra los programas que usan el archivo y permite cerrarlos |
+| Forzar cierre | Cierra el programa. En un documento, ofrece cerrar quien lo tenga abierto |
+| Borrar al reiniciar | Para archivos que no se dejan eliminar. No sobrescribe |
+| Destruir archivo | Sobrescribe, verifica y elimina |
+
+| En carpetas | Qué hace |
+|---|---|
+| Calcular hashes | Lista el SHA-256 de todos sus archivos y permite guardar un `SHA256SUMS` |
+| Verificar SHA256SUMS | Comprueba la carpeta con su archivo de sumas, en verde o rojo |
+| Buscar duplicados | Agrupa los archivos idénticos |
+| ¿Qué lo está usando? | Muestra los programas que usan algún archivo de dentro |
+| Destruir carpeta | Destruye la carpeta y todo su contenido |
+
+Las acciones de carpeta también están en el fondo de una carpeta abierta, salvo *Destruir carpeta*.
+
+<p align="center">
+	<img src="assets/verify-hash.png" alt="Ventana de hashes de SystemShredder con un SHA-256 que coincide" width="735" />
+</p>
+
+*VirusTotal* abre en el navegador la página de ese SHA-256: solo se envía el hash, nunca el archivo.
+
+<p align="center">
+	<img src="assets/duplicates.png" alt="Ventana de archivos duplicados de SystemShredder con tres grupos" width="840" />
+</p>
+
+### Otras formas de abrirlo
+
+- **Enviar a → SystemShredder**, el icono del menú Inicio, o arrastrar archivos sobre el programa: pregunta qué hacer con ellos.
+- **Otro gestor de archivos:** los que muestran el menú contextual de Windows tienen las mismas entradas. En los demás, crea un comando `"C:\Program Files\SystemShredder\ForceTool.exe" "<ruta>"`.
+- **Doble clic** en `.sha256`, `.sha384`, `.sha512`, `.sha1`, `.md5` o `.sfv`: comprueba la lista, salvo que ya los abra otro programa.
+
+### Línea de comandos
+
+Usa `ftool` en terminales y scripts. `ForceTool.exe`, el programa de ventanas, acepta los mismos comandos, pero la consola no espera a que termine.
+
+| Comando | Qué hace |
+|---|---|
+| `ftool hash <archivo...>` | Calcula hashes; admite comodines |
+| `ftool verify <archivo> [hash]` | Comprueba un archivo con un hash o con su archivo de sumas contiguo |
+| `ftool check <sumas>` | Comprueba una lista (`SHA256SUMS`, `.md5`, `.sfv`...) |
+| `ftool compare <a> <b>` | Compara dos archivos byte a byte |
+| `ftool dupes <carpeta...>` | Busca archivos duplicados |
+| `ftool info <archivo>` | Fechas, origen, firma digital y flujos ocultos |
+| `ftool unblock <archivo>` | Quita la marca «descargado de Internet» |
+| `ftool shred <ruta...>` | Sobrescribe, verifica y elimina |
+| `ftool reboot-delete <archivo...>` | Borra en el próximo reinicio, sin sobrescribir |
+| `ftool locks <ruta...>` | Muestra qué procesos bloquean archivos o carpetas |
+| `ftool unlock <ruta...>` | Cierra los procesos que los bloquean |
+| `ftool kill <proceso\|pid>` | Cierra procesos por nombre o PID |
+| `ftool help`, `ftool version` | Muestra la ayuda o la versión |
 
 ```powershell
 ftool hash *.iso --out SHA256SUMS
 ftool check SHA256SUMS
-ftool verify image.iso 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
-ftool shred "C:\Users\me\secret.txt" --passes 7 -y
+ftool verify imagen.iso 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+ftool shred "C:\Datos\secreto.txt" --passes 7 -y
 ```
 
-Set `FTOOL_LANG` to `en` or `es` to override the language.
+### Ajustes
 
-**Exit codes:** `0` success · `1` usage · `2` not found · `3` access denied ·
-`4` partial · `5` internal error · `6` aborted · `7` mismatch.
+| Opción | Por defecto | Qué hace |
+|---|---|---|
+| `--algo <alg>` | `sha256` | `crc32`, `md5`, `sha1`, `sha256`, `sha384`, `sha512`, `all` o varios separados por comas |
+| `--out <archivo>` | | En `hash`, guarda las sumas en un archivo que `check` entiende |
+| `--passes <n>` | `3` | En `shred`, pasadas de 0 a 99; con `0` solo borra |
+| `--no-verify` | Verifica | En `shred`, no relee el disco para verificar el borrado |
+| `-r`, `--recursive` | No | En `hash` y `shred`, incluye carpetas completas |
+| `-y`, `--yes` | No | No pide confirmación |
+| `-f`, `--force` | No | Permite rutas protegidas y procesos críticos del sistema |
+| `-q`, `--quiet` | No | Muestra solo resultados, avisos y errores |
 
-> ℹ️ **SSDs and shredding:** SSDs, USB sticks and cloud-synced or
-> snapshotted folders may keep old copies that no program can overwrite. For
-> sensitive data on those, use full-disk encryption (BitLocker).
+La variable de entorno `FTOOL_LANG` (`es` o `en`) fuerza el idioma. Los nombres del menú contextual siguen siempre el de Windows.
 
-> ⚠️ **Disclaimer:** this tool **irreversibly destroys files** and terminates
-> processes. Use it only on systems and data you own or are authorized to
-> manage. The author is not responsible for data loss.
+**Códigos de salida:** `0` éxito · `1` uso · `2` no encontrado · `3` acceso denegado · `4` parcial · `5` error interno · `6` cancelado · `7` no coincide.
 
-## 🔏 Code signing
+### Limitaciones
+
+Los SSD, las memorias USB y las carpetas sincronizadas o con instantáneas pueden conservar copias antiguas que ningún programa puede sobrescribir. Para datos sensibles ahí, usa cifrado de disco, como BitLocker.
+
+### Problemas frecuentes
+
+| Problema | Solución |
+|---|---|
+| No aparece en el primer menú de Windows 11 | Está en *Mostrar más opciones*; Mayús + clic derecho lo abre directamente. Con el menú clásico ya sale en el primero |
+| En *Files* sale en un submenú | En Ajustes → General, en las opciones del menú contextual, desactiva mover las extensiones del shell a un submenú. El texto varía según la versión |
+| En *rustyfiles* sale en un submenú | En Ajustes → Menú contextual, desactiva la opción que mueve las extensiones del shell a un submenú |
+| La consola no reconoce `ftool` | Abre una consola nueva. Si sigue igual, abre el instalador y elige *Actualizar o reparar* |
+
+### Documentación
+
+- [Documentación completa](DOCUMENTACION.md)
+- [Historial de cambios](CHANGELOG.md)
+
+## 🤝 Contribuciones 🤝
+
+1. Haz un *fork* y crea una rama: `git checkout -b mejora/nombre`.
+2. Haz los cambios respetando los módulos de `src/` y compila sin avisos.
+3. Pasa las pruebas:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File tests/run-tests.ps1
+   python tests/check-strings.py
+   ```
+
+4. Abre un *Pull Request* que describa el cambio.
+
+Los errores y las ideas van en [Issues](https://github.com/FranciscoFdez05/SystemShredder/issues). El CI compila, prueba y prepara cada versión en borrador, y se publica a mano. Los pasos están en [Publicar una versión](DOCUMENTACION.md#publicar-una-versión).
+
+## 📜 Licencia
+
+SystemShredder se distribuye bajo la [licencia MIT](LICENSE). No incluye código de terceros: solo usa bibliotecas de Windows.
+
 ---
-`.\build.ps1 -Sign` (or `.\sign.ps1`) signs both programs with your code-signing
-certificate and a timestamp. `.\sign.ps1 -SelfSigned` creates your own if you have
-none: it reveals tampering, but Windows still shows *Unknown publisher*. Removing
-that requires a certificate from a trusted authority.
 
-## 🤝 Contributing 🤝
----
-Contributions are welcome! To collaborate:
-
-1. Fork the repository and create a branch (`git checkout -b feature/...`).
-2. Build and run `tests/run-tests.ps1` (or `make test`); keep the build
-   warning-free and follow the modular layout under `src/`.
-3. Open a Pull Request describing the change, or report bugs and ideas in the
-   **Issues** tab.
-
-## 📜 License
----
-📄 This project is licensed under the MIT License. See the `LICENSE` file for details..  
-
----
-
-**Developed with ❤️ by [Francisco](https://github.com/FranciscoFdez05)**
+<p align="center">Developed with ❤ by <a href="https://github.com/FranciscoFdez05">Francisco</a></p>

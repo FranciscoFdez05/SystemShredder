@@ -43,6 +43,7 @@ La consola y las ventanas comparten el mismo núcleo: cada operación informa de
 | `src/` | Código fuente, recursos y manifiesto |
 | `tests/` | Pruebas de extremo a extremo y comprobación de traducciones |
 | `assets/` | Logo y capturas |
+| `.github/` | CI y texto de instalación de las releases |
 | `build.ps1`, `Makefile` | Compilación |
 | `package.ps1` | Archivos de una versión |
 | `sign.ps1` | Firma digital |
@@ -108,6 +109,8 @@ ftool <comando> [argumentos] [opciones]
 | `--` | Todos | | Lo que sigue son rutas, aunque empiecen por `-` |
 
 Los resultados salen por la salida estándar; los avisos, los errores y el progreso, por la de errores. El color y la barra de progreso solo aparecen en una terminal interactiva.
+
+`shred`, `reboot-delete`, `unlock` y `kill` avisan si no hay permisos de administrador, pero lo intentan igualmente.
 
 ### Códigos de salida
 
@@ -244,7 +247,7 @@ El menú llama a `ForceTool.exe` con una acción interna y la ruta seleccionada:
 
 | Elemento | Ubicación |
 |---|---|
-| Programas | `%ProgramFiles%\SystemShredder\ForceTool.exe`, `ftool.exe` y `LICENSE.txt` |
+| Programas | `%ProgramFiles%\SystemShredder\ForceTool.exe`, `ftool.exe` y, con el instalador, `LICENSE.txt` |
 | Menú Inicio y escritorio | `SystemShredder.lnk`, para todos los usuarios; el del escritorio es opcional |
 | Menú contextual | `HKLM\Software\Classes`, en `*`, `Directory` y `Directory\Background`, clave `shell\ForceToolMenu` |
 | Archivos de sumas | Tipo `SystemShredder.Checksum` para `.sha256`, `.sha384`, `.sha512`, `.sha1`, `.md5` y `.sfv`, sin sustituir a otro programa |
@@ -288,6 +291,14 @@ Los nombres del menú contextual, y los botones de la ventana *¿Qué desea hace
 powershell -ExecutionPolicy Bypass -File build.ps1
 ~~~
 
+| Parámetro | Por defecto | Efecto |
+|---|---|---|
+| `-Arch <arquitectura>` | `x64` | `x64`, `x86` o `arm64`; las dos últimas requieren Visual Studio |
+| `-OutDir <carpeta>` | Raíz del repositorio | Dónde deja los programas |
+| `-Setup` | No | Crea `setup.exe` con los programas que ya hay en `-OutDir` |
+| `-Sign` | No | Firma lo compilado con `sign.ps1` |
+| `-VisualStudio` | No | Usa Visual Studio aunque MinGW-w64 esté instalado |
+
 Con MinGW-w64 también se puede usar `make`:
 
 | Orden | Efecto |
@@ -297,7 +308,7 @@ Con MinGW-w64 también se puede usar `make`:
 | `make test` | Compila y ejecuta las pruebas |
 | `make clean` | Borra los programas y el recurso compilado |
 
-`package.ps1` genera en `dist/` el instalador, el portable y la línea de comandos de las tres arquitecturas, con `SHA256SUMS`. Requiere Visual Studio.
+`package.ps1` genera en `dist/` el instalador, el portable y la línea de comandos de las tres arquitecturas, con `SHA256SUMS`. Requiere Visual Studio y borra antes el contenido de `dist/`. Con `-Arch` genera solo las arquitecturas indicadas y con `-Sign` firma los programas.
 
 Los archivos `.c` de `src/` se incluyen solos. Una biblioteca nueva hay que añadirla en `build.ps1` y en `Makefile`.
 
@@ -341,7 +352,9 @@ python tests/check-strings.py
 | `install-test.ps1` | Actualización desde la 2.0, reinstalación y desinstalación. Cambia el sistema: solo se ejecuta en GitHub Actions |
 | `check-strings.py` | Que cada texto visible tenga traducción, que no sobre ninguna y que los formatos coincidan |
 
-`run-tests.ps1` necesita `ftool.exe` ya compilado; con `-Exe <ruta>` prueba otro.
+`run-tests.ps1` necesita `ftool.exe` ya compilado; con `-Exe <ruta>` prueba otro. `check-strings.py` necesita Python 3.
+
+`tests/release-notes.ps1` no es una prueba: el CI lo usa para escribir la descripción de la release.
 
 ## Publicar una versión
 

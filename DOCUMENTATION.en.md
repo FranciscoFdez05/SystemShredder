@@ -43,6 +43,7 @@ The console and the windows share the same core: each operation reports progress
 | `src/` | Source code, resources and manifest |
 | `tests/` | End-to-end tests and translation check |
 | `assets/` | Logo and screenshots |
+| `.github/` | CI and installation text for the releases |
 | `build.ps1`, `Makefile` | Build |
 | `package.ps1` | Files for a release |
 | `sign.ps1` | Code signing |
@@ -108,6 +109,8 @@ ftool <command> [arguments] [options]
 | `--` | All | | What follows are paths, even if they start with `-` |
 
 Results go to standard output; warnings, errors and progress go to standard error. Color and the progress bar only appear in an interactive terminal.
+
+`shred`, `reboot-delete`, `unlock` and `kill` print a notice when not running as administrator, but try anyway.
 
 ### Exit codes
 
@@ -244,7 +247,7 @@ The menu runs `ForceTool.exe` with an internal action and the selected path:
 
 | Item | Location |
 |---|---|
-| Programs | `%ProgramFiles%\SystemShredder\ForceTool.exe`, `ftool.exe` and `LICENSE.txt` |
+| Programs | `%ProgramFiles%\SystemShredder\ForceTool.exe`, `ftool.exe` and, with the setup program, `LICENSE.txt` |
 | Start menu and desktop | `SystemShredder.lnk`, for all users; the desktop one is optional |
 | Context menu | `HKLM\Software\Classes`, under `*`, `Directory` and `Directory\Background`, key `shell\ForceToolMenu` |
 | Checksum files | `SystemShredder.Checksum` type for `.sha256`, `.sha384`, `.sha512`, `.sha1`, `.md5` and `.sfv`, without replacing another program |
@@ -288,6 +291,14 @@ The context menu names, and the buttons in the *What do you want to do?* window,
 powershell -ExecutionPolicy Bypass -File build.ps1
 ~~~
 
+| Parameter | Default | Effect |
+|---|---|---|
+| `-Arch <architecture>` | `x64` | `x64`, `x86` or `arm64`; the last two require Visual Studio |
+| `-OutDir <folder>` | Repository root | Where it leaves the programs |
+| `-Setup` | No | Creates `setup.exe` from the programs already in `-OutDir` |
+| `-Sign` | No | Signs the output with `sign.ps1` |
+| `-VisualStudio` | No | Uses Visual Studio even if MinGW-w64 is installed |
+
 With MinGW-w64 you can also use `make`:
 
 | Command | Effect |
@@ -297,7 +308,7 @@ With MinGW-w64 you can also use `make`:
 | `make test` | Builds and runs the tests |
 | `make clean` | Deletes the programs and the compiled resource |
 
-`package.ps1` creates the installer, the portable version and the command line tool for all three architectures in `dist/`, with `SHA256SUMS`. It requires Visual Studio.
+`package.ps1` creates the installer, the portable version and the command line tool for all three architectures in `dist/`, with `SHA256SUMS`. It requires Visual Studio and deletes the contents of `dist/` first. `-Arch` limits it to the given architectures and `-Sign` signs the programs.
 
 The `.c` files in `src/` are picked up automatically. A new library must be added to both `build.ps1` and `Makefile`.
 
@@ -341,7 +352,9 @@ python tests/check-strings.py
 | `install-test.ps1` | Upgrade from 2.0, reinstallation and uninstallation. It changes the system: it only runs on GitHub Actions |
 | `check-strings.py` | That every visible text has a translation, that none is left over and that the format specifiers match |
 
-`run-tests.ps1` needs `ftool.exe` to be built already; use `-Exe <path>` to test another one.
+`run-tests.ps1` needs `ftool.exe` to be built already; use `-Exe <path>` to test another one. `check-strings.py` needs Python 3.
+
+`tests/release-notes.ps1` is not a test: CI uses it to write the release description.
 
 ## Releasing a version
 
